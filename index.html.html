@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Collage Box</title>
+<style>
+  :root{
+    --ink:#151312;
+    --paper:#eae6dd;
+    --panel:#1c1a18;
+    --line:#3a3632;
+    --accent:#7c8a5c;
+    --accent2:#b3492f;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family: var(--mono);
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:1400px;
+    margin:0 auto;
+    padding:28px 24px 60px;
+  }
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:1px solid var(--line);
+    padding-bottom:14px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  h1{
+    font-size:15px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    margin:0;
+    font-weight:600;
+    color:var(--paper);
+  }
+  h1 span{color:var(--accent);}
+  .count{
+    font-size:12px;
+    color:#8a857c;
+    letter-spacing:.05em;
+  }
+  .controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:16px;
+  }
+  button, .filebtn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--paper);
+    padding:9px 16px;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    cursor:pointer;
+    border-radius:2px;
+    transition:.15s border-color, .15s color;
+  }
+  button:hover, .filebtn:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  button.primary{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:var(--ink);
+    font-weight:600;
+  }
+  button.primary:hover{
+    background:#8f9d6c;
+    color:var(--ink);
+  }
+  button.danger:hover{
+    border-color:var(--accent2);
+    color:var(--accent2);
+  }
+  button:disabled{opacity:.35;cursor:not-allowed;}
+  input[type=file]{display:none;}
+  .slider-group{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    color:#8a857c;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+  }
+  input[type=range]{
+    width:120px;
+    accent-color:var(--accent);
+  }
+  #dropzone{
+    border:1px dashed var(--line);
+    border-radius:3px;
+    background:#100f0d;
+    min-height:70vh;
+    position:relative;
+    padding:14px;
+    transition:border-color .15s, background .15s;
+  }
+  #dropzone.drag{
+    border-color:var(--accent);
+    background:#141310;
+  }
+  #box{
+    position:relative;
+    margin:0 auto;
+    background:#000;
+  }
+  .tile{
+    position:absolute;
+    overflow:hidden;
+    background:#26241f;
+  }
+  .tile img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .tile .x{
+    position:absolute;
+    top:4px;
+    right:4px;
+    width:20px;
+    height:20px;
+    background:rgba(0,0,0,.65);
+    color:#eae6dd;
+    border:none;
+    border-radius:50%;
+    font-size:12px;
+    line-height:1;
+    cursor:pointer;
+    opacity:0;
+    transition:opacity .12s;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .tile:hover .x{opacity:1;}
+  .empty-msg{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    color:#5a564d;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    text-align:center;
+    padding:20px;
+  }
+  .empty-msg b{
+    color:var(--accent);
+    font-size:13px;
+  }
+  .hint{
+    font-size:11px;
+    color:#5a564d;
+    margin-top:10px;
+    letter-spacing:.02em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Collage <span>Box</span></h1>
+    <div class="count" id="count">0 images loaded</div>
+    <div class="count" id="status" style="color:#5a564d;"></div>
+  </header>
+
+  <div class="controls">
+    <label class="filebtn" for="fileInput">+ Add Images</label>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+    <button id="clearBtn" class="danger">Clear All</button>
+    <button id="downloadBtn" class="primary" disabled>Download PNG</button>
+    <div class="slider-group">
+      Row height
+      <input type="number" id="rowHeight" min="1" step="10" value="180" style="width:80px;">
+      px
+    </div>
+    <div class="slider-group">
+      Gap
+      <input type="range" id="gap" min="0" max="24" value="4">
+      <span id="gapVal">4px</span>
+    </div>
+  </div>
+
+  <div id="dropzone">
+    <div id="box"></div>
+    <div class="empty-msg" id="emptyMsg">
+      <b>Drop images here</b>
+      or click "Add Images" above.<br>
+      Add them one by one or all at once — no limit.
+    </div>
+  </div>
+  <div class="hint">Images are arranged automatically into a tight rectangle (justified-row layout). Everything stays in this browser tab — nothing is uploaded anywhere.</div>
+</div>
+
+<script>
+const dropzone = document.getElementById('dropzone');
+const box = document.getElementById('box');
+const fileInput = document.getElementById('fileInput');
+const emptyMsg = document.getElementById('emptyMsg');
+const countEl = document.getElementById('count');
+const statusEl = document.getElementById('status');
+const clearBtn = document.getElementById('clearBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const rowHeightSlider = document.getElementById('rowHeight');
+const rowHeightVal = document.getElementById('rowHeightVal');
+const gapSlider = document.getElementById('gap');
+const gapVal = document.getElementById('gapVal');
+
+let images = []; // {id, img (HTMLImageElement), ratio}
+let idCounter = 0;
+const ORDER_KEY = 'collage-order';
+
+// --- storage abstraction: uses Claude's artifact storage when available,
+// otherwise falls back to plain localStorage (so the downloaded file also
+// persists when opened directly in a normal browser). ---
+const hasCloudStorage = typeof window.storage !== 'undefined';
+
+async function storageSet(key, value){
+  try{
+    if (hasCloudStorage){ await window.storage.set(key, value, false); }
+    else{ localStorage.setItem(key, value); }
+    return true;
+  }catch(e){ console.error('storage set failed', key, e); return false; }
+}
+async function storageGet(key){
+  try{
+    if (hasCloudStorage){
+      const r = await window.storage.get(key, false);
+      return r ? r.value : null;
+    }
+    return localStorage.getItem(key);
+  }catch(e){ return null; }
+}
+async function storageDelete(key){
+  try{
+    if (hasCloudStorage){ await window.storage.delete(key, false); }
+    else{ localStorage.removeItem(key); }
+  }catch(e){}
+}
+
+function setStatus(text){ statusEl.textContent = text; }
+
+function updateCount(){
+  countEl.textContent = images.length + (images.length === 1 ? ' image loaded' : ' images loaded');
+  downloadBtn.disabled = images.length === 0;
+  emptyMsg.style.display = images.length === 0 ? 'flex' : 'none';
+}
+
+// Downscale + compress before storing so large photo sets fit within storage limits.
+function compressToDataURL(img, maxDim = 1800, quality = 0.85){
+  let { naturalWidth: w, naturalHeight: h } = img;
+  if (w > maxDim || h > maxDim){
+    if (w >= h){ h = Math.round(h * (maxDim / w)); w = maxDim; }
+    else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+  return canvas.toDataURL('image/jpeg', quality);
+}
+
+async function persistOrder(){
+  const order = images.map(im => im.id);
+  await storageSet(ORDER_KEY, JSON.stringify(order));
+}
+
+function addFiles(fileList){
+  const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const rawImg = new Image();
+      rawImg.onload = async () => {
+        const ratio = rawImg.naturalWidth / rawImg.naturalHeight;
+        const dataURL = compressToDataURL(rawImg);
+        const id = idCounter++;
+        const storedImg = new Image();
+        storedImg.onload = async () => {
+          images.push({ id, img: storedImg, ratio });
+          layout();
+          updateCount();
+          const ok = await storageSet('img:' + id, JSON.stringify({ dataURL, ratio }));
+          if (!ok){
+            setStatus('Could not save that image (storage may be full) — it will still show now, but may not survive a reload.');
+          } else {
+            setStatus('');
+          }
+          await persistOrder();
+        };
+        storedImg.src = dataURL;
+      };
+      rawImg.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function restoreFromStorage(){
+  setStatus('Restoring saved images…');
+  const orderRaw = await storageGet(ORDER_KEY);
+  if (!orderRaw){ setStatus(''); return; }
+  let order;
+  try { order = JSON.parse(orderRaw); } catch(e){ setStatus(''); return; }
+
+  for (const id of order){
+    const raw = await storageGet('img:' + id);
+    if (!raw) continue;
+    try{
+      const { dataURL, ratio } = JSON.parse(raw);
+      await new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          images.push({ id, img, ratio });
+          idCounter = Math.max(idCounter, id + 1);
+          resolve();
+        };
+        img.onerror = resolve;
+        img.src = dataURL;
+      });
+    }catch(e){ /* skip corrupt entry */ }
+  }
+  layout();
+  updateCount();
+  setStatus(images.length ? 'Restored from last session.' : '');
+}
+
+// Justified-row layout: greedily fill rows to container width, scale each row's height so it fits exactly.
+function computeLayout(containerWidth, targetRowHeight, gap){
+  const rows = [];
+  let currentRow = [];
+  let currentRatioSum = 0;
+
+  images.forEach(item => {
+    currentRow.push(item);
+    currentRatioSum += item.ratio;
+    const rowWidthAtTarget = currentRatioSum * targetRowHeight + (currentRow.length - 1) * gap;
+    if (rowWidthAtTarget >= containerWidth){
+      rows.push({ items: currentRow, ratioSum: currentRatioSum });
+      currentRow = [];
+      currentRatioSum = 0;
+    }
+  });
+  if (currentRow.length > 0){
+    rows.push({ items: currentRow, ratioSum: currentRatioSum, isLast: true });
+  }
+
+  const placed = [];
+  let y = 0;
+  let maxRowWidth = 0;
+
+  rows.forEach(row => {
+    const totalGap = (row.items.length - 1) * gap;
+    let rowHeight;
+    if (row.isLast){
+      // don't stretch the last (possibly incomplete) row beyond target height
+      const naturalWidth = row.ratioSum * targetRowHeight + totalGap;
+      rowHeight = naturalWidth < containerWidth ? targetRowHeight : (containerWidth - totalGap) / row.ratioSum;
+    } else {
+      rowHeight = (containerWidth - totalGap) / row.ratioSum;
+    }
+    let x = 0;
+    row.items.forEach(item => {
+      const w = item.ratio * rowHeight;
+      placed.push({ item, x, y, w, h: rowHeight });
+      x += w + gap;
+    });
+    maxRowWidth = Math.max(maxRowWidth, x - gap);
+    y += rowHeight + gap;
+  });
+
+  const totalHeight = y > 0 ? y - gap : 0;
+  return { placed, totalHeight, width: containerWidth };
+}
+
+function layout(){
+  const containerWidth = dropzone.clientWidth - 28;
+  const targetRowHeight = Math.max(1, parseInt(rowHeightSlider.value, 10) || 180);
+  const gap = parseInt(gapSlider.value, 10) || 0;
+
+  box.innerHTML = '';
+  if (images.length === 0){
+    box.style.width = '0px';
+    box.style.height = '0px';
+    return;
+  }
+
+  const { placed, totalHeight } = computeLayout(containerWidth, targetRowHeight, gap);
+  box.style.width = containerWidth + 'px';
+  box.style.height = totalHeight + 'px';
+
+  placed.forEach(p => {
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.style.left = p.x + 'px';
+    tile.style.top = p.y + 'px';
+    tile.style.width = p.w + 'px';
+    tile.style.height = p.h + 'px';
+
+    const imgEl = document.createElement('img');
+    imgEl.src = p.item.img.src;
+    tile.appendChild(imgEl);
+
+    const xBtn = document.createElement('button');
+    xBtn.className = 'x';
+    xBtn.textContent = '✕';
+    xBtn.onclick = async () => {
+      images = images.filter(im => im.id !== p.item.id);
+      layout();
+      updateCount();
+      await storageDelete('img:' + p.item.id);
+      await persistOrder();
+    };
+    tile.appendChild(xBtn);
+
+    box.appendChild(tile);
+  });
+}
+
+function downloadCollage(){
+  if (images.length === 0) return;
+  // Render at higher resolution for a crisp export
+  const exportWidth = 2400;
+  const targetRowHeight = parseInt(rowHeightSlider.value, 10) * (exportWidth / (dropzone.clientWidth - 28));
+  const gap = parseInt(gapSlider.value, 10) * (exportWidth / (dropzone.clientWidth - 28));
+
+  const { placed, totalHeight } = computeLayout(exportWidth, targetRowHeight, gap);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(exportWidth);
+  canvas.height = Math.round(totalHeight);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  placed.forEach(p => {
+    const img = p.item.img;
+    // object-fit: cover behavior into the tile rect
+    const tileRatio = p.w / p.h;
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    let sx, sy, sw, sh;
+    if (imgRatio > tileRatio){
+      sh = img.naturalHeight;
+      sw = sh * tileRatio;
+      sx = (img.naturalWidth - sw) / 2;
+      sy = 0;
+    } else {
+      sw = img.naturalWidth;
+      sh = sw / tileRatio;
+      sx = 0;
+      sy = (img.naturalHeight - sh) / 2;
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, p.x, p.y, p.w, p.h);
+  });
+
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'collage.png';
+    a.click();
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
+
+// Events
+fileInput.addEventListener('change', e => addFiles(e.target.files));
+
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  addFiles(e.dataTransfer.files);
+});
+
+clearBtn.addEventListener('click', async () => {
+  const ids = images.map(im => im.id);
+  images = [];
+  layout();
+  updateCount();
+  setStatus('Clearing saved data…');
+  for (const id of ids){ await storageDelete('img:' + id); }
+  await storageDelete(ORDER_KEY);
+  setStatus('');
+});
+
+downloadBtn.addEventListener('click', downloadCollage);
+
+rowHeightSlider.addEventListener('input', () => {
+  layout();
+});
+gapSlider.addEventListener('input', () => {
+  gapVal.textContent = gapSlider.value + 'px';
+  layout();
+});
+
+window.addEventListener('resize', layout);
+
+updateCount();
+restoreFromStorage();
+</script>
+</body>
+</html>
